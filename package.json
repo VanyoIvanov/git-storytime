@@ -1,0 +1,147 @@
+{
+  "name": "git-storytime",
+  "displayName": "Git Storytime",
+  "description": "Turn git activity into a trustworthy sprint/month story with AI.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:gitStorytime.generateReport",
+    "onCommand:gitStorytime.exportLastReport"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitStorytime.generateReport",
+        "title": "Git Storytime: Generate Report"
+      },
+      {
+        "command": "gitStorytime.exportLastReport",
+        "title": "Git Storytime: Export Last Report"
+      }
+    ],
+    "configuration": {
+      "title": "Git Storytime",
+      "properties": {
+        "gitStorytime.ai.provider": {
+          "type": "string",
+          "enum": [
+            "none",
+            "openai"
+          ],
+          "default": "none",
+          "description": "AI provider for summarization. Use 'none' for deterministic local summaries."
+        },
+        "gitStorytime.ai.openaiApiKey": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "OpenAI API key. Consider setting via environment variable and using settings sync exclusions."
+        },
+        "gitStorytime.ai.openaiModel": {
+          "type": "string",
+          "default": "gpt-4.1-mini",
+          "description": "OpenAI model name used for summarization and QA pass."
+        },
+        "gitStorytime.ai.qaPass": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run an optional QA pass to reduce unsupported claims."
+        },
+        "gitStorytime.privacy.includeDiffs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include commit diff snippets in AI prompts. Disabled by default for privacy/cost."
+        },
+        "gitStorytime.privacy.maxDiffChars": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 0,
+          "description": "Max diff characters per commit when includeDiffs=true."
+        },
+        "gitStorytime.privacy.redactPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\\\.[A-Za-z]{2,}",
+            "sk-[A-Za-z0-9]{20,}",
+            "api[_-]?key\\\\s*[:=]\\\\s*[\\\"']?[A-Za-z0-9_\\\\-]{10,}"
+          ],
+          "description": "Regex patterns to redact before sending content to AI."
+        },
+        "gitStorytime.privacy.allowedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Optional glob-like path allow-list for AI payloads. Empty means allow all paths that are not blocked."
+        },
+        "gitStorytime.privacy.blockedPaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            ".env*",
+            "**/.env*",
+            "**/*.pem",
+            "**/*.key",
+            "**/id_rsa*",
+            "**/secrets/**"
+          ],
+          "description": "Glob-like path block-list to avoid sending sensitive files to AI."
+        },
+        "gitStorytime.pipeline.maxCommits": {
+          "type": "number",
+          "default": 300,
+          "minimum": 10,
+          "description": "Maximum commits to process for a report."
+        },
+        "gitStorytime.pipeline.cacheTtlHours": {
+          "type": "number",
+          "default": 168,
+          "minimum": 1,
+          "description": "Chunk summary cache TTL in hours."
+        },
+        "gitStorytime.integrations.github.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable optional GitHub PR metadata enrichment (scaffolding)."
+        },
+        "gitStorytime.integrations.github.token": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "GitHub token for PR metadata enrichment (optional scaffold setting)."
+        },
+        "gitStorytime.integrations.issues.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable optional issue-tracker enrichment (scaffolding)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test test/**/*.test.js",
+    "check": "npm run test",
+    "package:vsix": "npx @vscode/vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.12",
+    "@types/vscode": "^1.95.0",
+    "typescript": "^5.5.4"
+  },
+  "dependencies": {
+    "zod": "^4.3.6"
+  }
+}
